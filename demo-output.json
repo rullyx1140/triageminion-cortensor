@@ -1,0 +1,13 @@
+{
+  "product": "TriageMinion",
+  "title": "App crashes on startup",
+  "label": "bug",
+  "priority": "high",
+  "scores": {
+    "bug": 3,
+    "feature": 0,
+    "docs": 0,
+    "question": 0
+  },
+  "mode": "local-fallback"
+}
