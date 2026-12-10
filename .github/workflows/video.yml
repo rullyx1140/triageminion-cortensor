@@ -1,0 +1,25 @@
+name: demo-video
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run demo
+        run: python3 app.py --title "App crashes on startup" --body "It throws an exception and fails to load" | tee demo-output.json
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Make video
+        run: |
+          printf 'TriageMinion for Cortensor\n\nOpenMinion issue-triage agent\n\nIssue: App crashes on startup\n\nlabel: bug\npriority: high\nmode: local-fallback / openminion\n\nOne useful repeatable workflow:\nclassify, prioritise, explain.\n\ngithub.com/rullyx1140/triageminion-cortensor\n' > slide.txt
+          ffmpeg -y -f lavfi -i color=c=0x101820:s=1280x720:r=30:d=36 -vf "drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf:textfile=slide.txt:fontcolor=white:fontsize=40:x=(w-text_w)/2:y=(h-text_h)/2:line_spacing=16" -c:v libx264 -pix_fmt yuv420p -t 36 demo.mp4
+      - name: Commit video
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add demo.mp4 demo-output.json
+          git commit -m "Add demo video" || exit 0
+          git push
